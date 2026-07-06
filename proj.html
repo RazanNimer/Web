@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title> تطبيق تنسيق ألوان الملابس الاحترافي</title>
+  <style>
+  
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Cairo', sans-serif;
+    }=
+
+    body {
+      background: #f0f2f5;
+      color: #1a1a1a;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .app-container {
+      background: #ffffff;
+      width: 100%;
+      max-width: 900px;
+      border-radius: 24px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.06);
+      padding: 30px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    header h1 {
+      font-weight: 700;
+      font-size: 28px;
+      color: #111;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: #666;
+      font-size: 15px;
+    }
+
+    
+    .main-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+    }
+
+    @media (max-width: 768px) {
+      .main-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+   
+    .controls-section {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-group label {
+      font-weight: 600;
+      font-size: 14px;
+      color: #444;
+    }
+
+    
+    .color-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-top: 5px;
+    }
+
+    .color-circle {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 3px solid transparent;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .color-circle:hover {
+      transform: scale(1.1);
+    }
+
+    .color-circle.selected {
+      border-color: #000;
+      transform: scale(1.05);
+    }
+
+    
+    .color-circle[data-color="white"] { border: 1px solid #ddd; }
+    .color-circle[data-color="white"].selected { border: 3px solid #000; }
+    .color-circle[data-color="beige"] { border: 1px solid #e2e2c7; }
+    .color-circle[data-color="beige"].selected { border: 3px solid #000; }
+
+    
+    .gender-selector {
+      display: flex;
+      gap: 10px;
+    }
+
+    .gender-pill {
+      flex: 1;
+      padding: 12px;
+      text-align: center;
+      border: 1px solid #e0e0e0;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      background: #fafafa;
+    }
+
+    .gender-pill.selected {
+      background: #000;
+      color: #fff;
+      border-color: #000;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #000;
+    }
+
+    select {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid #e0e0e0;
+      font-size: 16px;
+      background: #fafafa;
+      outline: none;
+    }
+
+   
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .btn-generate {
+      flex: 4;
+      background: #000;
+      color: #fff;
+      border: none;
+      padding: 15px;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-generate:hover { background: #222; }
+
+    .btn-heart {
+      flex: 1;
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 14px;
+      cursor: pointer;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .btn-heart:hover {
+      background: #fff0f3;
+      border-color: #ffb3c1;
+      color: #ff4d6d;
+    }
+
+    
+    .results-section {
+      border-right: 1px solid #eee;
+      padding-right: 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+    }
+
+    @media (max-width: 768px) {
+      .results-section {
+        border-right: none;
+        padding-right: 0;
+        border-top: 1px solid #eee;
+        padding-top: 30px;
+      }
+    }
+
+   
+    .palette-container h3 {
+      font-size: 16px;
+      margin-bottom: 12px;
+      color: #555;
+    }
+
+    .palette-chips {
+      display: flex;
+      gap: 10px;
+    }
+
+    .color-chip {
+      flex: 1;
+      height: 40px;
+      border-radius: 8px;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,0.05);
+      position: relative;
+    }
+
+    
+    .outfit-simulator {
+      background: #f8f9fa;
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .outfit-piece {
+      display: flex;
+      align-items: center;
+      padding: 12px 15px;
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+    }
+
+    .piece-label {
+      width: 90px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .piece-color-preview {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      margin-left: 15px;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,0.1);
+    }
+
+    .piece-name {
+      font-size: 14px;
+      color: #555;
+      text-transform: capitalize;
+    }
+
+    
+    .advice-box {
+      background: #eef2ff;
+      border-right: 4px solid #4f46e5;
+      padding: 15px;
+      border-radius: 0 12px 12px 0;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #312e81;
+    }
+
+   
+    .favorites-section {
+      margin-top: 35px;
+      border-top: 2px dashed #eee;
+      padding-top: 20px;
+    }
+
+    .favorites-section h3 {
+      font-size: 16px;
+      margin-bottom: 15px;
+      color: #444;
+    }
+
+    .favorites-grid {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .fav-item {
+      display: flex;
+      gap: 4px;
+      padding: 6px;
+      background: #f8f9fa;
+      border: 1px solid #e9ecef;
+      border-radius: 8px;
+    }
+
+    .fav-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,0.1);
+    }
+
+   
+    .fade-in {
+      animation: fadeIn 0.4s ease-in-out forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <header>
+      <h1>مستشار الموضة وتنسيق الألوان التفاعلي</h1>
+      <p>اختر لونك المفضل ومواصفات طقمك ليعطيك الذكاء البرمجي تنسيقاً كاملاً للملابس</p>
+    </header>
+
+    <div class="main-layout">
+    
+      <section class="controls-section">
+        
+        <div class="form-group">
+          <label>1. اللون الأساسي المفضل (من عجلة الألوان)</label>
+          <div class="color-picker-grid" id="colorPickerGrid">
+            
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label id="ageLabel">2. العمر: 25 سنة</label>
+          <input type="range" id="ageInput" min="1" max="100" value="25" oninput="updateAgeLabel(this.value)">
+        </div>
+
+        <div class="form-group">
+          <label>3. الجنس</label>
+          <div class="gender-selector">
+            <div class="gender-pill selected" onclick="selectGender('Female', this)">أنثى</div>
+            <div class="gender-pill" onclick="selectGender('Male', this)">ذكر</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="styleInput">4. ستايل الملابس المفضلة</label>
+          <select id="styleInput">
+            <option value="Casual">كاجوال مريح (Casual)</option>
+            <option value="Elegant">كلاسيكي أنيق (Elegant)</option>
+            <option value="Streetwear">ملابس الشارع (Streetwear)</option>
+            <option value="Sporty">رياضي مفعم بالحيوية (Sporty)</option>
+          </select>
+        </div>
+
+        <div class="action-buttons">
+          <button class="btn-generate" onclick="generateOutfit()">توليد تنسيق متناسق ✨</button>
+          <button class="btn-heart" onclick="saveToFavorites()" title="حفظ التنسيق في المفضلات">❤️</button>
+        </div>
+
+      </section>
+
+    
+      <section class="results-section" id="resultsSection">
+        
+        <div class="palette-container">
+          <h3>الألوان المتناغمة المقترحة:</h3>
+          <div class="palette-chips" id="paletteChips">
+            
+          </div>
+        </div>
+
+        <div class="outfit-simulator">
+          <h3>محاكي قطع الطقم المقترح:</h3>
+          
+          <div class="outfit-piece">
+            <div class="piece-color-preview" id="preview-shirt"></div>
+            <div class="piece-label">القطعة العلوية:</div>
+            <div class="piece-name" id="name-shirt">-</div>
+          </div>
+
+          <div class="outfit-piece">
+            <div class="piece-color-preview" id="preview-pants"></div>
+            <div class="piece-label">القطعة السفلية:</div>
+            <div class="piece-name" id="name-pants">-</div>
+          </div>
+
+          <div class="outfit-piece">
+            <div class="piece-color-preview" id="preview-shoes"></div>
+            <div class="piece-label">الحذاء:</div>
+            <div class="piece-name" id="name-shoes">-</div>
+          </div>
+
+          <div class="outfit-piece">
+            <div class="piece-color-preview" id="preview-accent"></div>
+            <div class="piece-label">الإكسسوار:</div>
+            <div class="piece-name" id="name-accent">-</div>
+          </div>
+        </div>
+
+        <div class="advice-box" id="adviceBox">
+          يرجى الضغط على زر التوليد للحصول على نصيحة خبير الموضة المخصصة لك.
+        </div>
+
+      </section>
+    </div>
+
+    
+    <section class="favorites-section">
+      <h3>التنسيقات المحفوظة لديك (Favorites):</h3>
+      <div class="favorites-grid" id="favoritesGrid">
+        
+      </div>
+    </section>
+  </div>
+
+  <script>
+    
+    const fashionDatabase = {
+      blue: { hex: '#3b82f6', arName: 'أزرق ملكي', matches: ['#ffffff', '#6b7280', '#1f2937', '#f5f5dc'], pieces: { shirt: '#3b82f6', pants: '#1f2937', shoes: '#ffffff', accent: '#f5f5dc' }, pieceNames: { shirt: 'قميص أزرق غامق', pants: 'بنطال أسود قماشي', shoes: 'حذاء أبيض عصري', accent: 'ساعة يد بيج' } },
+      red: { hex: '#ef4444', arName: 'أحمر جريء', matches: ['#ffffff', '#000000', '#9ca3af', '#1e3a8a'], pieces: { shirt: '#ef4444', pants: '#000000', shoes: '#ffffff', accent: '#1e3a8a' }, pieceNames: { shirt: 'سترة حمراء لافتة', pants: 'جينز أسود داكن', shoes: 'حذاء كاجوال أبيض', accent: 'حقيبة ظهر كحلي' } },
+      green: { hex: '#10b981', arName: 'أخضر عشبي', matches: ['#f5f5dc', '#ffffff', '#78350f', '#000000'], pieces: { shirt: '#10b981', pants: '#78350f', shoes: '#ffffff', accent: '#f5f5dc' }, pieceNames: { shirt: 'تيشيرت أخضر مريح', pants: 'بنطال بني تشينو', shoes: 'حذاء رياضي أبيض', accent: 'قبعة بيج شبابية' } },
+      yellow: { hex: '#eab308', arName: 'أصفر خردلي', matches: ['#000000', '#ffffff', '#1e3a8a', '#6b7280'], pieces: { shirt: '#eab308', pants: '#1e3a8a', shoes: '#000000', accent: '#6b7280' }, pieceNames: { shirt: 'بلوزة صفراء دافئة', pants: 'جينز كحلي كلاسيكي', shoes: 'حذاء جلدي أسود', accent: 'شال رمادي راقٍ' } },
+      pink: { hex: '#ec4899', arName: 'وردي ناعم', matches: ['#ffffff', '#6b7280', '#f5f5dc', '#000000'], pieces: { shirt: '#ec4899', pants: '#6b7280', shoes: '#ffffff', accent: '#f5f5dc' }, pieceNames: { shirt: 'قميص وردي هادئ', pants: 'بنطال رمادي عصري', shoes: 'حذاء أبيض خفيف', accent: 'سوار ذكي بيج بريق' } },
+      purple: { hex: '#8b5cf6', arName: 'بنفسجي فاخر', matches: ['#ffffff', '#000000', '#d1d5db', '#1e3a8a'], pieces: { shirt: '#8b5cf6', pants: '#000000', shoes: '#ffffff', accent: '#d1d5db' }, pieceNames: { shirt: 'كنزة بنفسجية فخمة', pants: 'بنطال جينز أسود', shoes: 'حذاء سنيكرز أبيض', accent: 'نظارة بإطار رمادي' } },
+      orange: { hex: '#f97316', arName: 'برتقالي حيوي', matches: ['#ffffff', '#000000', '#1e3a8a', '#6b7280'], pieces: { shirt: '#f97316', pants: '#1e3a8a', shoes: '#ffffff', accent: '#000000' }, pieceNames: { shirt: 'هودي برتقالي مريح', pants: 'بنطال جينز كحلي', shoes: 'حذاء أبيض مريح', accent: 'حزام جلدي أسود' } },
+      black: { hex: '#1a1a1a', arName: 'أسود فخم', matches: ['#ffffff', '#ef4444', '#3b82f6', '#9ca3af'], pieces: { shirt: '#1a1a1a', pants: '#9ca3af', shoes: '#ffffff', accent: '#ef4444' }, pieceNames: { shirt: 'جاكيت أسود جلدي', pants: 'بنطال جينز رمادي', shoes: 'حذاء أبيض أنيق', accent: 'وشاح أحمر مميز' } },
+      white: { hex: '#ffffff', arName: 'أبيض ناصع', matches: ['#1a1a1a', '#3b82f6', '#ef4444', '#10b981'], pieces: { shirt: '#ffffff', pants: '#3b82f6', shoes: '#1a1a1a', accent: '#ef4444' }, pieceNames: { shirt: 'قميص أبيض كلاسيكي', pants: 'بنطال أزرق نيلي', shoes: 'حذاء أسود رسمي', accent: 'رابطة عنق حمراء' } },
+      beige: { hex: '#f5f5dc', arName: 'بيج رملي', matches: ['#78350f', '#ffffff', '#1a1a1a', '#10b981'], pieces: { shirt: '#f5f5dc', pants: '#78350f', shoes: '#ffffff', accent: '#1a1a1a' }, pieceNames: { shirt: 'بلوزة بيج ناعمة', pants: 'بنطال بني غامق', shoes: 'حذاء سنيكرز أبيض', accent: 'محفظة جلدية سوداء' } }
+    };
+
+    
+    let appState = {
+      selectedColor: 'blue',
+      age: 25,
+      gender: 'Female',
+      style: 'Casual'
+    };
+
+    
+    function initColorPicker() {
+      const grid = document.getElementById('colorPickerGrid');
+      Object.keys(fashionDatabase).forEach(colorKey => {
+        const circle = document.createElement('div');
+        circle.classList.add('color-circle');
+        circle.style.backgroundColor = fashionDatabase[colorKey].hex;
+        circle.setAttribute('data-color', colorKey);
+        circle.setAttribute('title', fashionDatabase[colorKey].arName);
+        
+        if(colorKey === appState.selectedColor) {
+          circle.classList.add('selected');
+        }
+
+        circle.addEventListener('click', function() {
+          document.querySelectorAll('.color-circle').forEach(c => c.classList.remove('selected'));
+          this.classList.add('selected');
+          appState.selectedColor = colorKey;
+        });
+
+        grid.appendChild(circle);
+      });
+    }
+
+    function updateAgeLabel(val) {
+      document.getElementById('ageLabel').innerText = 2. العمر: ${val} سنة;
+      appState.age = parseInt(val);
+    }
+
+    function selectGender(genderVal, element) {
+      document.querySelectorAll('.gender-pill').forEach(p => p.classList.remove('selected'));
+      element.classList.add('selected');
+      appState.gender = genderVal;
+    }
+
+    
+    function generateOutfit() {
+      const colorData = fashionDatabase[appState.selectedColor];
+      appState.style = document.getElementById('styleInput').value;
+
+      
+      const chipsContainer = document.getElementById('paletteChips');
+      chipsContainer.innerHTML = '';
+      colorData.matches.forEach(colorHex => {
+        const chip = document.createElement('div');
+        chip.classList.add('color-chip');
+        chip.style.backgroundColor = colorHex;
+        chipsContainer.appendChild(chip);
+      });
+
+      
+      document.getElementById('preview-shirt').style.backgroundColor = colorData.pieces.shirt;
+      document.getElementById('name-shirt').innerText = colorData.pieceNames.shirt;
+
+      document.getElementById('preview-pants').style.backgroundColor = colorData.pieces.pants;
+      document.getElementById('name-pants').innerText = colorData.pieceNames.pants;
+
+      document.getElementById('preview-shoes').style.backgroundColor = colorData.pieces.shoes;
+      document.getElementById('name-shoes').innerText = colorData.pieceNames.shoes;
+
+      document.getElementById('preview-accent').style.backgroundColor = colorData.pieces.accent;
+      document.getElementById('name-accent').innerText = colorData.pieceNames.accent;
+
+     
+      let ageAdvice = "";
+      if(appState.age <= 18) {
+        ageAdvice = "يمنحك هذا المزيج طاقة شبابية وحيوية لا مثيل لها تناسب عمرك المليء بالنشاط.";
+      } else if(appState.age <= 35) {
+        ageAdvice = "هذه اللوحة عصرية جداً ومواكبة لخطوط الموضة الحالية، مثالية للعمل المبتكر والخروجات اليومية.";
+      } else {
+        ageAdvice = "تنسيق متزن جداً يعكس النضج والأناقة الرفيعة والوقار المناسب لإطلالات فخمة.";
+      }
+
+      let genderText = appState.gender === 'Female' ? "إطلالة أنثوية ساحرة ومريحة للعين" : "مظهر رجالي عصري وجذاب ومحدد الملامح";
+      let styleText = "";
+      
+      switch(appState.style) {
+        case 'Casual': styleText = "بأسلوب الكاجوال المريح جداً للمشاوير السريعة."; break;
+        case 'Elegant': styleText = "بلمسة كلاسيكية أنيقة ومبهرة جداً تلفت الأنظار بالمناسبات والاجتماعات."; break;
+        case 'Streetwear': styleText = "بأسلوب ملابس الشارع (ستريت وير) الشبابي الفريد الذي يعبر عن شخصيتك الصاخبة."; break;
+        case 'Sporty': styleText = "بتصميم رياضي رشيق وخفيف يساعد على الحركة المستمرة طوال اليوم."; break;
+      }
+
+      document.getElementById('adviceBox').innerText = 💡 مستشارك الشخصي يقول: يرتكز طقمك اليوم على لون "${colorData.arName}". هذا التنسيق يعطيك ${genderText} ${styleText} ${ageAdvice};
+
+     
+      const resultsSection = document.getElementById('resultsSection');
+      resultsSection.classList.remove('fade-in');
+      void resultsSection.offsetWidth; 
+      Animation
+      resultsSection.classList.add('fade-in');
+    }
+
+    
+    function saveToFavorites() {
+      const colorData = fashionDatabase[appState.selectedColor];
+      const favGrid = document.getElementById('favoritesGrid');
+      
+      const favItem = document.createElement('div');
+      favItem.classList.add('fav-item');
+      favItem.setAttribute('title', طقم مستوحى من ${colorData.arName});
+
+      
+      const piecesColors = [colorData.pieces.shirt, colorData.pieces.pants, colorData.pieces.shoes, colorData.pieces.accent];
+      piecesColors.forEach(hex => {
+        const dot = document.createElement('div');
+        dot.classList.add('fav-dot');
+        dot.style.backgroundColor = hex;
+        favItem.appendChild(dot);
+      });
+
+      favGrid.appendChild(favItem);
+    }
+
+    
+    window.onload = function() {
+      initColorPicker();
+      generateOutfit();
+    };
+  </script>
+</body>
+</html>
